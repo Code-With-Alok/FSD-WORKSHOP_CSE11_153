@@ -1,0 +1,5 @@
+$kind: http-request
+name: 'Get Students from DB'
+method: GET
+url: '{{base_url}}/test-db'
+order: 9000

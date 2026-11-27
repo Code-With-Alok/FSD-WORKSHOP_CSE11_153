@@ -1,0 +1,3 @@
+$kind: collection
+name: 'Lab6 User API'
+description: 'Complete CRUD API for User management - FSD Workshop Lab6 (Express + MongoDB)'

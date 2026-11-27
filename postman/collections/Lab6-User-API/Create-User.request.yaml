@@ -1,0 +1,35 @@
+$kind: http-request
+name: 'Create User'
+method: POST
+url: '{{base_url}}/create'
+order: 5000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "John Doe",
+      "email": "john@example.com",
+      "phone": "9876543210"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("New user is returned", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("newUser");
+          pm.expect(json.newUser).to.have.property("id");
+          pm.expect(json.newUser.name).to.eql("John Doe");
+      });
+
+      pm.test("Success message present", function () {
+          const json = pm.response.json();
+          pm.expect(json.message).to.eql("User created successfully");
+      });

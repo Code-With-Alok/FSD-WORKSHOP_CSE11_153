@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Update User'
+method: PUT
+url: '{{base_url}}/user/:id'
+order: 6000
+pathVariables:
+  - key: id
+    value: '1'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "John Updated",
+      "email": "john.updated@example.com"
+    }

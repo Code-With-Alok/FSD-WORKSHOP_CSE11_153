@@ -1,0 +1,5 @@
+$kind: http-request
+name: 'Insert Student to DB'
+method: POST
+url: '{{base_url}}/test-db'
+order: 8000

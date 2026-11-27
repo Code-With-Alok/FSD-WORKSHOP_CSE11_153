@@ -1,0 +1,5 @@
+$kind: http-request
+name: 'Get All User IDs'
+method: GET
+url: '{{base_url}}/user/ids'
+order: 3000

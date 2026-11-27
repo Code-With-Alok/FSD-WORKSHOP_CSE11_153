@@ -41,6 +41,34 @@ function Signup({ onSignupSuccess }) {
     }
   }
 
+  {
+    "id": 101,
+    "title":"FSD Workshop"
+    "price":56,
+    "category": "Programming"
+    "quaitity" : 5
+    "availanle":5 
+ }
+
+ exprortserver
+
+ Update
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   return (
     <main className="signup-page">
       <section className="signup-card">

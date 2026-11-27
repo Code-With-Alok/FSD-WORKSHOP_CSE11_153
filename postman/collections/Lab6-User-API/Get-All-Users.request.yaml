@@ -1,0 +1,22 @@
+$kind: http-request
+name: 'Get All Users'
+method: GET
+url: '{{base_url}}/user'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has users array", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("users");
+          pm.expect(json.users).to.be.an("array");
+      });
+
+      pm.test("Response time is less than 500ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(500);
+      });
