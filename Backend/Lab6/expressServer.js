@@ -1,301 +1,192 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-
+import connectDB from "./db.js";
+import Student from "./models/student.js";
 dotenv.config();
+connectDB();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const FILE = path.join(__dirname, "userData.json");
-
-// React frontend ko allow karega
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-  })
-);
-
+app.use(cors());
 app.use(express.json());
 
-// File check
-if (!fs.existsSync(FILE)) {
-  fs.writeFileSync(FILE, "[]");
-}
+const port = process.env.PORT || 3000;
 
-// Read users
-function readUsers() {
-  const data = fs.readFileSync(FILE, "utf8");
+app.use((req, res, next) => {
+    const start = Date.now();
 
-  if (!data.trim()) {
-    return [];
-  }
+    res.on("finish", () => {
+        const duration = Date.now() - start;
+        const size = res.getHeader("Content-Length") || 0;
 
-  return JSON.parse(data);
-}
+        console.log(
+            `${req.method} ${req.originalUrl} → ${res.statusCode} | ${size} bytes | ${duration} ms`
+        );
+    });
 
-// Save users
-function saveUsers(users) {
-  fs.writeFileSync(
-    FILE,
-    JSON.stringify(users, null, 2)
-  );
-}
+    next();
+});
 
-// Generate next ID
-function getNextId(users) {
-  if (users.length === 0) {
-    return 1;
-  }
+let userData = [
+    { id: 1, name: "Aayushi Sharma", phone: "7827536087", email: "aayushi@gmail.com" },
+    { id: 2, name: "Anshika Tomar", phone: "7845336087", email: "anshika@gmail.com" },
+    { id: 3, name: "Pihu Sharma", phone: "2937536087", email: "pihu@gmail.com" },
+    { id: 4, name: "Aditi Sehrawat", phone: "7827893273", email: "aditi@gmail.com" }
+];
 
-  return Math.max(...users.map((user) => user.id)) + 1;
-}
-
-// Home
 app.get("/", (req, res) => {
-  res.status(200).json({
-    message: "Welcome to Lab6 Express Server",
-  });
+    res.status(200).json({ message: "Welcome to user API" });
 });
 
-// Message route
-app.get("/msg", (req, res) => {
-  res.status(200).json({
-    message: "Welcome to Express Server",
-  });
-});
-
-/*
-==================================================
-OLD ROUTES
-These keep our existing API Tester working
-==================================================
-*/
-
-// GET all users
-app.get("/users", (req, res) => {
-  const users = readUsers();
-
-  res.status(200).json(users);
-});
-
-// GET user by ID
-app.get("/users/:id", (req, res) => {
-  const users = readUsers();
-
-  const id = parseInt(req.params.id);
-
-  const user = users.find(
-    (user) => user.id === id
-  );
-
-  if (!user) {
-    return res.status(404).json({
-      message: "User not found",
-    });
-  }
-
-  res.status(200).json(user);
-});
-
-// CREATE user
-app.post("/users", (req, res) => {
-  const users = readUsers();
-
-  const newUser = {
-    id: getNextId(users),
-    ...req.body,
-  };
-
-  users.push(newUser);
-
-  saveUsers(users);
-
-  res.status(201).json({
-    message: "User created successfully",
-    user: newUser,
-  });
-});
-
-// UPDATE user
-app.put("/users/:id", (req, res) => {
-  const users = readUsers();
-
-  const id = parseInt(req.params.id);
-
-  const user = users.find(
-    (user) => user.id === id
-  );
-
-  if (!user) {
-    return res.status(404).json({
-      message: "User not found",
-    });
-  }
-
-  Object.assign(user, req.body);
-
-  saveUsers(users);
-
-  res.status(200).json({
-    message: "User updated successfully",
-    user,
-  });
-});
-
-// DELETE user
-app.delete("/users/:id", (req, res) => {
-  const users = readUsers();
-
-  const id = parseInt(req.params.id);
-
-  const filteredUsers = users.filter(
-    (user) => user.id !== id
-  );
-
-  if (filteredUsers.length === users.length) {
-    return res.status(404).json({
-      message: "User not found",
-    });
-  }
-
-  saveUsers(filteredUsers);
-
-  res.status(200).json({
-    message: "User deleted successfully",
-  });
-});
-
-/*
-==================================================
-NEW CLASSWORK ROUTES
-Used by React + Axios
-==================================================
-*/
-
-// GET users using new route
 app.get("/user", (req, res) => {
-  const users = readUsers();
-
-  res.status(200).json({
-    msg: "User info retrieved",
-    data: users,
-  });
+    res.status(200).json({
+        message: "All users fetched successfully",
+        users: userData
+    });
 });
 
-// GET one user
+app.get("/user/ids", (req, res) => {
+    const ids = userData.map(user => user.id);
+
+    res.status(200).json({
+        message: "All user IDs fetched successfully",
+        ids
+    });
+});
+
 app.get("/user/:id", (req, res) => {
-  const users = readUsers();
+    const id = parseInt(req.params.id);
 
-  const id = parseInt(req.params.id);
+    const user = userData.find(user => user.id === id);
 
-  const user = users.find(
-    (user) => user.id === id
-  );
+    if (!user) {
+        return res.status(404).json({
+            error: "User not found"
+        });
+    }
 
-  if (!user) {
-    return res.status(404).json({
-      error: "User not found",
+    res.status(200).json({
+        message: "User fetched successfully",
+        user
     });
-  }
-
-  res.status(200).json({
-    msg: "User retrieved successfully",
-    data: user,
-  });
 });
 
-// SIGNUP / CREATE
 app.post("/create", (req, res) => {
-  const { name, email } = req.body;
+    try {
+        const { name, email, phone } = req.body;
 
-  if (!name || !email) {
-    return res.status(400).json({
-      error: "Name and email are required",
-    });
-  }
+        const newUser = {
+            id: userData.length + 1,
+            name,
+            email,
+            phone
+        };
 
-  const users = readUsers();
+        userData.push(newUser);
 
-  const newUser = {
-    id: getNextId(users),
-    name,
-    email,
-  };
+        res.status(201).json({
+            message: "User created successfully",
+            newUser
+        });
 
-  users.push(newUser);
+    } catch (error) {
+        console.log(error.message);
 
-  saveUsers(users);
-
-  res.status(201).json({
-    msg: "User created successfully",
-    data: newUser,
-  });
+        res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
 });
 
-// UPDATE using new route
 app.put("/user/:id", (req, res) => {
-  const users = readUsers();
+    const id = parseInt(req.params.id);
 
-  const id = parseInt(req.params.id);
+    const index = userData.findIndex(user => user.id === id);
 
-  const user = users.find(
-    (user) => user.id === id
-  );
+    if (index === -1) {
+        return res.status(404).json({
+            error: "User not found"
+        });
+    }
 
-  if (!user) {
-    return res.status(404).json({
-      error: "User not found",
+    userData[index] = {
+        ...userData[index],
+        ...req.body
+    };
+
+    res.status(200).json({
+        message: "User updated successfully",
+        user: userData[index]
     });
-  }
-
-  if (req.body.name) {
-    user.name = req.body.name;
-  }
-
-  if (req.body.email) {
-    user.email = req.body.email;
-  }
-
-  saveUsers(users);
-
-  res.status(200).json({
-    msg: "User updated successfully",
-    data: user,
-  });
 });
 
-// DELETE using new route
 app.delete("/user/:id", (req, res) => {
-  const users = readUsers();
+    const id = parseInt(req.params.id);
 
-  const id = parseInt(req.params.id);
+    const newData = userData.filter(user => user.id !== id);
 
-  const filteredUsers = users.filter(
-    (user) => user.id !== id
-  );
+    if (newData.length === userData.length) {
+        return res.status(404).json({
+            error: "User not found"
+        });
+    }
 
-  if (filteredUsers.length === users.length) {
-    return res.status(404).json({
-      error: "User not found",
+    userData = newData;
+
+    res.status(200).json({
+        message: "User deleted successfully"
     });
-  }
-
-  saveUsers(filteredUsers);
-
-  res.status(200).json({
-    msg: `User ${id} deleted successfully`,
-  });
 });
 
-app.listen(PORT, () => {
-  console.log(
-    `Server running on http://localhost:${PORT}`
-  );
+//After hooidays for mongoose updated 
+
+// POST: Insert student data into MongoDB
+app.post("/test-db", async (req, res) => {
+    try {
+        console.log("Received Body:", req.body);
+
+        const { name, email, course } = req.body;
+
+        const student = await Student.create({
+            name,
+            email,
+            course
+        });
+
+        console.log("Inserted Student:", student);
+
+        res.status(201).json({
+            message: "Data inserted successfully!",
+            data: student
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
+
+// GET: Fetch all students from MongoDB
+app.get("/test-db", async (req, res) => {
+    try {
+        const students = await Student.find();
+
+        res.status(200).json(students);
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+});
+
+
+// Start server at the end
+app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
 });
